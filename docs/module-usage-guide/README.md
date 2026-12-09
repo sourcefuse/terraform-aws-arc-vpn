@@ -130,6 +130,15 @@ VPN Connection (AWS VPN Connection Resource)
 Logs and Monitoring
 	- Enables detailed logging for the tunnels (e.g., CloudWatch logs) with configurable retention periods and output formats.
 
+#### Site to Site VPN on a Transit Gateway
+For a Site to Site VPN that terminates on an existing Transit Gateway, see the [example](https://github.com/sourcefuse/terraform-aws-arc-vpn/tree/main/examples/site-to-site-vpn-transit-gateway) folder.
+
+- Omit `site_to_site_vpn_config.vpn_gateway` (or set `create = false`) so no Virtual Private Gateway is created. AWS rejects a VPN connection that has both a VGW and a Transit Gateway; the module fails at `plan` if both are set.
+- Set `site_to_site_vpn_config.vpn_connection.transit_gateway_id`. `vpc_id` is not required.
+- Match the customer device by setting the tunnel options: `ike_versions`, `phase1/phase2_encryption_algorithms`, `phase1/phase2_integrity_algorithms`, `phase1/phase2_dh_group_numbers`, `phase1/phase2_lifetime_seconds`, `dpd_timeout_action`, `dpd_timeout_seconds`, `rekey_*`, `replay_window_size` and `startup_action`. Values that are set are enforced by Terraform, so changes made in the console show up as drift and are reverted on apply. Values left unset use the AWS defaults.
+- Use the `transit_gateway_attachment_id` output to associate and propagate the VPN on your Transit Gateway route tables. Static routes for a Transit Gateway VPN go on the TGW route table, not in `vpn_connection.routes` (that is for VGW VPNs only).
+- An existing VGW can be used instead by setting `vpn_gateway.create = false` and `vpn_connection.vpn_gateway_id`.
+
 ### Tips and Recommendations
 
 
